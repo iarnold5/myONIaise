@@ -1,15 +1,11 @@
+using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
 namespace MoveIt
 {
-    public sealed class Mod : KMod.UserMod2
-    {
-        public override void OnLoad(Harmony harmony)
-        {
-            base.OnLoad(harmony);
-        }
-    }
+    public sealed class Mod : KMod.UserMod2 { }
 
     // The controller belongs to this colony's Game object. Leaving the colony
     // disposes the temporary selection with it and gives the next save a fresh tool.
@@ -33,10 +29,7 @@ namespace MoveIt
     {
         private static bool Prefix(KButtonEvent e) => Game.Instance?.GetComponent<DesignMode>()?.HandleMapInput(e, false) != true;
     }
-}
 
-namespace MoveIt
-{
     public sealed class MoveInterfaceTool : InterfaceTool
     {
         internal const string ToolName = nameof(MoveInterfaceTool);
@@ -54,6 +47,8 @@ namespace MoveIt
         }
     }
 
+    // Tool registration follows the pattern documented by Mayall and contributors in
+    // Blueprints/Integration.cs (MIT). See references/Mayall-Blueprints for the source.
     [HarmonyPatch(typeof(PlayerController), "OnPrefabInit")]
     internal static class RegisterMoveTool
     {
@@ -65,7 +60,7 @@ namespace MoveIt
             var component = tool.AddComponent<MoveInterfaceTool>();
             tool.SetActive(true);
             tool.SetActive(false);
-            System.Array.Resize(ref ___tools, ___tools.Length + 1);
+            Array.Resize(ref ___tools, ___tools.Length + 1);
             ___tools[___tools.Length - 1] = component;
         }
     }
@@ -73,11 +68,11 @@ namespace MoveIt
     [HarmonyPatch(typeof(ToolMenu), "CreateBasicTools")]
     internal static class RegisterMoveButton
     {
-        private static void Postfix(System.Collections.Generic.List<ToolMenu.ToolCollection> ___basicTools)
+        private static void Postfix(List<ToolMenu.ToolCollection> ___basicTools)
         {
             var icon = MoveHud.GetIcon();
             Assets.Sprites[(HashedString)icon.name] = icon;
-            ___basicTools.Add(ToolMenu.CreateToolCollection("Move It", icon.name, Action.NumActions,
+            ___basicTools.Add(ToolMenu.CreateToolCollection("Move It", icon.name, global::Action.NumActions,
                 MoveInterfaceTool.ToolName, "Move buildings and terrain", false));
         }
     }
@@ -85,15 +80,19 @@ namespace MoveIt
     [HarmonyPatch(typeof(ToolMenu), "InstantiateCollectionsUI")]
     internal static class MoveButtonRow
     {
-        private static void Postfix(System.Collections.Generic.IList<ToolMenu.ToolCollection> __0,
+        private static void Postfix(IList<ToolMenu.ToolCollection> __0,
             GameObject ___smallToolTopRow)
         {
             foreach (var collection in __0)
             {
                 if (collection.tools.Count != 1 || collection.tools[0].toolName != MoveInterfaceTool.ToolName)
                     continue;
+                if (collection.toggle == null || ___smallToolTopRow == null)
+                    break;
                 var toggle = collection.toggle.transform;
                 var row = toggle.parent;
+                if (row?.parent == null)
+                    break;
                 for (int index = 0; index < row.parent.childCount; index++)
                 {
                     var sibling = row.parent.GetChild(index);

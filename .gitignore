@@ -1,0 +1,30 @@
+# .NET build products and package caches
+**/bin/
+**/obj/
+**/TestResults/
+**/artifacts/
+*.dll
+*.pdb
+*.nupkg
+*.snupkg
+
+# Editor and machine-local settings
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.csproj.user
+Directory.Build.local.props
+.env
+.env.*
+
+# ONI saves, logs, and crash captures
+*.sav
+*.log
+*.dmp
+crash.dmp
+mods.json
+save_files/
+Thumbs.db
+.DS_Store

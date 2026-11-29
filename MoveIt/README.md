@@ -4,10 +4,10 @@ An experimental Oxygen Not Included mod for relocating a rectangular selection o
 
 ## Build
 
-Run the following from the workspace root. The default assembly path matches the Steam installation on this machine. For another installation, pass `-p:OniManaged="path/to/OxygenNotIncluded_Data/Managed"`.
+Run from the repository root with the .NET SDK. Set `OniManaged` to the managed directory of your local ONI installation.
 
 ```powershell
-dotnet build MoveIt -c Release
+dotnet build MoveIt -c Release -p:OniManaged="path/to/OxygenNotIncluded_Data/Managed"
 ```
 
 The local mod consists of `MoveIt.dll`, `mod.yaml`, and `mod_info.yaml` in `bin/Release/netstandard2.1`. When ready to test, copy those three files into a new `MoveIt` folder under the ONI user data directory's `mods/Local` folder. Enable it from ONI's Mods menu and test on a disposable save.
@@ -32,7 +32,7 @@ Selection expands to complete building footprints across grid layers. Ordinary d
 
 ## Verification
 
-The Release build compiles against the local ONI assemblies. Verify the native controls, ghost position, replacement, and storage and conduit transfers on a disposable colony before using the mod on a main save.
+The Release build targets ONI build 764961 or later. The build was checked against the local ONI assemblies. Verify the native controls, ghost position, replacement, and storage and conduit transfers on a disposable colony before using the mod on a main save.
 
 ## Credits and thanks
 

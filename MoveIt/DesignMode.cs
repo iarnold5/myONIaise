@@ -96,7 +96,7 @@ namespace MoveIt
             if (speed == null || ClusterManager.Instance == null || PlayerController.Instance == null || SelectTool.Instance == null)
                 return;
 
-            if (Active == this)
+            if (Active == this || committing)
                 return;
             // ONI counts pause requests. Acquire and release our own request so
             // a colony that was already paused can remain paused after a move.
@@ -109,6 +109,7 @@ namespace MoveIt
             var grid = GridCompositor.Instance;
             if (grid != null)
             {
+                // Artorp's Planning Tool demonstrated using GridCompositor for map tools.
                 previousGrid = MajorGrid(grid);
                 grid.ToggleMajor(true);
             }
@@ -133,9 +134,19 @@ namespace MoveIt
             ClearSelection();
             if (GridCompositor.Instance != null)
                 GridCompositor.Instance.ToggleMajor(previousGrid);
-            if (ownsPause && pauseOwner != null && Game.Instance != null && gameObject.activeInHierarchy)
-                pauseOwner.Unpause(false);
+            // A paste can yield while ONI unregisters its buildings. Keep our pause
+            // until the transaction has finished even if the player switches tools.
+            if (!committing)
+                ReleasePause();
+        }
+
+        private void ReleasePause()
+        {
+            var speed = pauseOwner;
             pauseOwner = null;
+            if (ownsPause && speed != null && speed.IsPaused &&
+                Game.Instance != null && gameObject.activeInHierarchy)
+                speed.Unpause(false);
         }
 
         private void OnDestroy()
@@ -383,6 +394,8 @@ namespace MoveIt
             }
 
             committing = false;
+            if (Active != this)
+                ReleasePause();
             if (Active != this || interrupted || result == string.Empty)
                 ClearSelection();
             if (result == string.Empty && Active == this)

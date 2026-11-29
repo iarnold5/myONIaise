@@ -18,6 +18,7 @@ namespace MoveIt
         private readonly HashSet<Vector2Int> preservedTerrain = new HashSet<Vector2Int>();
         private readonly HashSet<Vector2Int> occupiedFloors = new HashSet<Vector2Int>();
         private Dictionary<Vector2Int, CellMatter> undoTerrain;
+        // These snapshots survive only until DesignMode drops the last paused undo.
         private List<ReplacedBuilding> undoBuildings;
         internal Vector2Int ReverseOffset { get; private set; }
         private readonly HashSet<Vector2Int> movingMatter = new HashSet<Vector2Int>();
@@ -451,8 +452,8 @@ namespace MoveIt
             {
                 foreach (var storage in replacement.GetComponents<Storage>())
                     storage.DropAll();
+                var backup = backups.Find(item => ReferenceEquals(item.Move.Source, replacement));
                 var refund = replacement.GetComponent<Deconstructable>().ForceDestroyAndGetMaterials();
-                var backup = backups.Find(item => item.Move.Source == replacement);
                 if (backup != null && refund != null)
                     backup.Refund.AddRange(refund.Where(item => item != null));
             }

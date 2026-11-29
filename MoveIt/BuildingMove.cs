@@ -82,6 +82,7 @@ namespace MoveIt
             germs = element.DiseaseCount;
             previousRetention = DeconstructionCost.ReadRetention(source.GetComponent<KPrefabID>());
 
+            // Mayall's Blueprints informed the handling of conduit and wire masks.
             // The network manager owns the live connection mask. Capture it
             // while the source is intact, including deliberately missing edges.
             int networkCell = Grid.PosToCell(source);
